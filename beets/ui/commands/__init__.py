@@ -13,6 +13,7 @@ from .config import config_cmd
 from .fields import fields_cmd
 from .help import HelpCommand
 from .import_ import import_cmd
+from .like import like_cmd, unlike_cmd
 from .list import list_cmd
 from .modify import modify_cmd
 from .move import move_cmd
@@ -50,6 +51,8 @@ default_commands: list[Subcommand] = [
     stats_cmd,
     version_cmd,
     modify_cmd,
+    like_cmd,
+    unlike_cmd,
     move_cmd,
     write_cmd,
     config_cmd,
