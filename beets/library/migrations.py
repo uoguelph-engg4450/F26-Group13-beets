@@ -12,7 +12,7 @@ from beets import ui
 from beets.dbcore.db import Migration
 from beets.dbcore.pathutils import normalize_path_for_db
 from beets.dbcore.types import MULTI_VALUE_DELIMITER
-from beets.util import chunks, unique_list
+from beets.util import chunks, str2bool, unique_list
 from beets.util.lyrics import INSTRUMENTAL_LYRICS, Lyrics
 
 if TYPE_CHECKING:
@@ -327,3 +327,31 @@ class InstrumentalLyricsInFlexFieldMigration(Migration):
             )
 
         ui.print_(f"Migration complete: {total} of {total} {table} updated")
+
+
+class LikedFieldMigration(Migration):
+    """Fill the new ``liked`` column on existing libraries.
+
+    Rows that predate the column hold NULL, which ``liked:false`` would not
+    match, so they become 0. A ``liked`` flexible attribute set earlier (for
+    example with ``beet modify liked=1``) would be hidden by the new fixed
+    field, so its value is moved into the column.
+    """
+
+    def _migrate_data(self, model_cls: type[Model], _: set[str]) -> None:
+        table = model_cls._table
+        flex_table = model_cls._flex_table
+
+        with self.db.transaction() as tx:
+            rows = tx.query(
+                f"SELECT entity_id, value FROM {flex_table} WHERE key = 'liked'"
+            )
+            tx.mutate_many(
+                f"UPDATE {table} SET liked = ? WHERE id = ?",
+                [
+                    (int(str2bool(str(r["value"]))), r["entity_id"])
+                    for r in rows
+                ],
+            )
+            tx.mutate(f"DELETE FROM {flex_table} WHERE key = 'liked'")
+            tx.mutate(f"UPDATE {table} SET liked = 0 WHERE liked IS NULL")

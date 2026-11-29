@@ -375,3 +375,46 @@ class TestInstrumentalLyricsInFlexFieldMigration(MigrationTestHelper):
         assert self.lib.migration_exists(
             "instrumental_lyrics_in_flex_field", "items"
         )
+
+
+class TestLikedFieldMigration(MigrationTestHelper):
+    """Verify existing libraries get a usable ``liked`` column (R7)."""
+
+    migration = (migrations.LikedFieldMigration, (Item,))
+
+    def test_migrate(self):
+        """NULLs become False and legacy flexible values move to the column."""
+        plain, flex_yes, flex_no, flex_junk = (
+            self.add_item() for _ in range(4)
+        )
+        with self.lib.transaction() as tx:
+            # The state after beets adds the column to an existing library.
+            tx.mutate("UPDATE items SET liked = NULL")
+            tx.mutate_many(
+                "INSERT INTO item_attributes (entity_id, key, value) "
+                "VALUES (?, 'liked', ?)",
+                [
+                    (flex_yes.id, "1"),
+                    (flex_no.id, "False"),
+                    (flex_junk.id, "x"),
+                ],
+            )
+        # Before migrating, NULL rows are invisible to `liked:false`.
+        assert len(self.lib.items("liked:false")) == 0
+
+        self.lib._migrate()
+
+        assert [i.id for i in self.lib.items("liked:true")] == [flex_yes.id]
+        assert {i.id for i in self.lib.items("liked:false")} == {
+            plain.id,
+            flex_no.id,
+            flex_junk.id,
+        }
+        with self.lib.transaction() as tx:
+            assert not tx.query(
+                "SELECT 1 FROM item_attributes WHERE key = 'liked'"
+            )
+
+        # remove cached initial db tables data
+        del self.lib.db_tables
+        assert self.lib.migration_exists("liked_field", "items")

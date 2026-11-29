@@ -706,6 +706,7 @@ class Item(LibModel):
         "initial_key",
         "isrc",
         "length",
+        "liked",
         "lyricists",
         "lyricists_ids",
         "lyrics",

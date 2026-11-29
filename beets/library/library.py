@@ -47,6 +47,7 @@ class Library(dbcore.Database):
         (migrations.RelativePathMigration, (Item, Album)),
         (migrations.RemoveInheritedArtpathMigration, (Item,)),
         (migrations.InstrumentalLyricsInFlexFieldMigration, (Item,)),
+        (migrations.LikedFieldMigration, (Item,)),
     )
 
     # Used for template substitution performance.

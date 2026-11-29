@@ -61,6 +61,7 @@ TYPE_BY_FIELD: dict[str, types.Type] = {
     "label": types.STRING,
     "language": types.STRING,
     "length": types.DurationType(),
+    "liked": types.BOOLEAN,
     "lyricists": types.MULTI_VALUE_DSV,
     "lyricists_ids": types.MULTI_VALUE_DSV,
     "lyrics": types.STRING,
