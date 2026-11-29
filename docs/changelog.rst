@@ -9,9 +9,14 @@ below!
 Unreleased
 ----------
 
-..
-    New features
-    ~~~~~~~~~~~~
+New features
+~~~~~~~~~~~~
+
+- Add a ``liked`` field to tracks and the :ref:`like-cmd` commands
+  (``beet like QUERY`` / ``beet unlike QUERY``) to mark favourite songs. Liked
+  tracks can be listed with ``beet ls liked:true`` and sorted like any other
+  field. Existing libraries are migrated automatically, including ``liked``
+  values set earlier as a flexible attribute. :bug:`5983`
 
 Bug fixes
 ~~~~~~~~~
