@@ -253,6 +253,7 @@ Ordinary metadata:
 - comments
 - bpm
 - comp: Compilation flag.
+- liked: Whether you have marked the track as liked (see :ref:`like-cmd`).
 - albumtype: The MusicBrainz album type; the MusicBrainz wiki has a `list of
   type names`_.
 - label

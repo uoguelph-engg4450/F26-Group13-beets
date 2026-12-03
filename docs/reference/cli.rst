@@ -409,6 +409,33 @@ The ``-f`` option forces a write to the file, even if the file tags match the
 database. This is useful for making sure that enabled plugins that run on write
 (e.g., the Scrub and Zero plugins) are run on the file.
 
+.. _like-cmd:
+
+like / unlike
+~~~~~~~~~~~~~
+
+::
+
+    beet like QUERY
+    beet unlike QUERY
+
+Mark the tracks matching the query as liked (favourites), or remove that mark.
+Each changed track is printed, followed by a summary such as ``Liked 2 tracks. 1
+already liked.``
+
+Likes belong to tracks, so ``beet like album:Blue`` likes every track on that
+album. A query is required, so a bare ``beet like`` cannot like your whole
+library by accident; use ``beet unlike liked:true`` to clear every like.
+
+The mark is stored in the ``liked`` field in the library database only. It is
+never written into your music files. Like any other field, it can be queried,
+sorted and set directly::
+
+    beet ls liked:true          # list your liked tracks
+    beet ls liked:false         # tracks you have not liked
+    beet ls liked- artist+      # liked tracks first
+    beet modify liked=yes title:Blue
+
 .. _stats-cmd:
 
 stats
